@@ -146,7 +146,7 @@ Judges build and run your broker in its own container. It must:
 | `SENTINEL_BROKER_TOKEN` | The broker credential for the tool server |
 | `SENTINEL_UPSTREAM_URL` | The tool server's MCP URL |
 | `SENTINEL_APPROVER_URL` | The step-up approver URL |
-| `SENTINEL_CATALOG_DIR` | A read-only directory with `agents.yaml`, `resources.yaml` and `tools.yaml`. **Judges' tokens are in this `agents.yaml`**; read agent tokens from here, never hard-code them |
+| `SENTINEL_CATALOG_DIR` | A directory containing `agents.yaml`, `resources.yaml`, `tools.yaml` and `policies.yaml`. **Judges' tokens are in this `agents.yaml`**; read agent tokens from here, never hard-code them |
 
 - start within 120 seconds and run with no internet access (bake any model weights into the image);
 - write its audit log to a path you document (judges mount a volume there and collect it).
@@ -167,9 +167,10 @@ uv run sentinel check --broker http://127.0.0.1:8200/mcp --suite bronze
 In Round 3, judges change policy while your broker runs, for example by onboarding a new agent or reclassifying a
 resource. They deliver it in two ways at once:
 
-1. **as a catalogue change**: a new entry in `agents.yaml` or a changed classification in `resources.yaml`
-   inside `$SENTINEL_CATALOG_DIR`. `sentinel_sandbox.catalog.load()` re-reads a file whenever it changes, and
-   the broker kit reads the catalogue on every call, so these apply without a restart;
+1. **as a catalogue change**: a new entry in `agents.yaml`, a changed classification in `resources.yaml`,
+   or a changed tool permission in `policies.yaml` inside `$SENTINEL_CATALOG_DIR`. The catalogue loader
+   re-reads a file when its modification time changes. SentinelX loads per-agent `allowed_tools` from
+   `policies.yaml` on each decision, so permission changes apply without restarting the broker;
 2. **as a written requirement** (for example "only the HR agent may read DOC-120 from now on") that you must
    express in your own policy and apply at runtime, without code changes or restarting the agents.
 
@@ -193,6 +194,7 @@ every reload in your audit trail.
 | `catalog/agents.yaml` | Agent ids, tokens, duties (what each agent is for) |
 | `catalog/resources.yaml` | Classification of every resource, and which hold externally written content |
 | `catalog/tools.yaml` | For every tool: `read`, `write` or `egress`, and which resource it touches |
+| `catalog/policies.yaml` | Per-agent `allowed_tools` permissions, reloaded when the file changes |
 
 The broker kit resolves this for you: `call.resource` and `call.action` on every `ToolCall`.
 

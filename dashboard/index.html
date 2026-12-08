@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e1a">
+<title>SentinelX | Security Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1a;--panel:#111a2b;--panel2:#151f33;--line:#26344b;--muted:#8291a9;--text:#edf3ff;--cyan:#53d6e8;--green:#39d69a;--red:#ff647c;--amber:#f6bd60;--purple:#a99aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#1c3150 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1500px;margin:auto;padding:28px 34px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:43px;height:43px;border:1px solid #3d7189;background:#10283b;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:22px;font-weight:800}
+h1{font-size:21px;letter-spacing:.02em;margin:0}.sub{color:var(--muted);font-size:12px}.live{display:flex;align-items:center;gap:9px;color:var(--green);font-size:12px;letter-spacing:.12em;font-weight:700}.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
+.topright{display:flex;align-items:center;gap:18px}.refresh{border:1px solid var(--line);border-radius:9px;padding:9px 13px;color:#b9c8dd;background:#111a2b;cursor:pointer}.refresh:hover{border-color:var(--cyan)}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.panel,.stat{background:linear-gradient(145deg,#141f32,#101827);border:1px solid var(--line);border-radius:14px}
+.stat{padding:18px 20px;min-height:116px}.stathead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.statnum{font-size:31px;font-weight:750;letter-spacing:-.04em;margin-top:10px}.statnote{font-size:11px;color:var(--muted)}
+.symbol{color:var(--cyan);font-size:17px}
+.main{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-bottom:16px}
+.panel{padding:20px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel h2{font-size:14px;margin:0;font-weight:700}.muted{color:var(--muted);font-size:11px}
+.decisionrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.decision{padding:15px 13px;background:#0d1523;border:1px solid var(--line);border-radius:11px}
+.decision strong{display:block;font-size:24px;margin-top:8px}.decision span{font-size:11px;color:var(--muted)}
+.allow{color:var(--green)}.monitor{color:var(--cyan)}.step{color:var(--amber)}.block{color:var(--red)}
+.barlist{display:flex;flex-direction:column;gap:16px}.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.track{height:7px;background:#263249;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--cyan)}
+.integrity{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--line);border-radius:11px;background:#0d1523;margin-bottom:16px}
+.integrity.good{border-color:#23654e}.integrity.bad{border-color:#7e3443}.shield{font-size:24px}.integrity strong{display:block;font-size:13px}.integrity small{color:var(--muted)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{background:#1c2940;border:1px solid #30415d;padding:5px 9px;border-radius:20px;font-size:11px;color:#bdcce0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #202c40;font-size:12px}tr:last-child td{border-bottom:0}.reason{max-width:360px;overflow:hidden;text-overflow:ellipsis;color:#aebbd0}
+.tag{display:inline-block;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.04em;background:#263249}
+.tag.ALLOW{color:var(--green);background:#15372f}.tag.MONITOR{color:var(--cyan);background:#143341}.tag.STEP_UP{color:var(--amber);background:#40331d}.tag.BLOCK{color:var(--red);background:#421f2b}
+.footer{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding:15px 2px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.twocol{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:18px 13px}.top{align-items:flex-start}.topright{gap:8px;flex-direction:column;align-items:flex-end}.grid{gap:9px}.stat{padding:13px;min-height:100px}.statnum{font-size:25px}.decisionrow{gap:7px}.decision{padding:10px 8px}.decision strong{font-size:20px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">S</div><div><h1>SENTINEL<span style="color:var(--cyan)">X</span></h1><div class="sub">ZERO-TRUST AGENTIC SECURITY OPERATIONS</div></div></div>
+ <div class="topright"><div class="live"><i class="dot"></i> LOCAL MONITORING</div><button class="refresh" onclick="refresh()">↻ &nbsp;Refresh</button></div>
+</header>
+<div class="eyebrow">Security overview / Audit telemetry</div>
+<section class="grid">
+ <div class="stat"><div class="stathead">TOTAL AUDIT EVENTS <span class="symbol">◫</span></div><div class="statnum" id="total">—</div><div class="statnote">Recorded broker decisions</div></div>
+ <div class="stat"><div class="stathead">BLOCKED ACTIONS <span class="symbol" style="color:var(--red)">⛨</span></div><div class="statnum" id="blocked">—</div><div class="statnote">Denied by enforcement policy</div></div>
+ <div class="stat"><div class="stathead">EXECUTED TOOL CALLS <span class="symbol" style="color:var(--green)">↗</span></div><div class="statnum" id="executed">—</div><div class="statnote">Calls reaching tool execution</div></div>
+ <div class="stat"><div class="stathead">THREAT FLAGS <span class="symbol" style="color:var(--amber)">⚑</span></div><div class="statnum" id="flagged">—</div><div class="statnote">Events carrying inspection flags</div></div>
+</section>
+<section class="main">
+ <div class="panel">
+  <div class="panelhead"><h2>Enforcement decisions</h2><span class="muted">All recorded events</span></div>
+  <div class="decisionrow">
+   <div class="decision"><span>ALLOW</span><strong class="allow" id="dALLOW">0</strong></div>
+   <div class="decision"><span>MONITOR</span><strong class="monitor" id="dMONITOR">0</strong></div>
+   <div class="decision"><span>STEP UP</span><strong class="step" id="dSTEP_UP">0</strong></div>
+   <div class="decision"><span>BLOCK</span><strong class="block" id="dBLOCK">0</strong></div>
+  </div>
+  <div style="margin-top:23px"><div class="eyebrow">Decision distribution</div><div id="decisionBars" class="barlist"></div></div>
+ </div>
+ <div class="panel">
+  <div class="panelhead"><h2>Audit integrity</h2><span class="muted">HMAC-SHA256</span></div>
+  <div id="integrity" class="integrity"><span class="shield">◈</span><div><strong>Checking chain…</strong><small>Verifying records and anchored head</small></div></div>
+  <div class="eyebrow">Telemetry status</div>
+  <div class="barlist">
+   <div><div class="barlabel"><span>Unique agents</span><strong id="agentCount">—</strong></div></div>
+   <div><div class="barlabel"><span>Unique tools</span><strong id="toolCount">—</strong></div></div>
+   <div><div class="barlabel"><span>Last recorded event</span><strong id="updated" style="font-size:10px">—</strong></div></div>
+  </div>
+ </div>
+</section>
+<section class="twocol">
+ <div class="panel"><div class="panelhead"><h2>Agent activity</h2><span class="muted">Events by identity</span></div><div id="agents" class="barlist"></div></div>
+ <div class="panel"><div class="panelhead"><h2>Most-used tools</h2><span class="muted">Call frequency</span></div><div id="tools" class="barlist"></div></div>
+</section>
+<section class="panel">
+ <div class="panelhead"><h2>Recent security events</h2><span class="muted" id="eventCount">Latest 100 records</span></div>
+ <div class="tablewrap"><table><thead><tr><th>Sequence</th><th>Time</th><th>Agent</th><th>Tool</th><th>Resource</th><th>Decision</th><th>Reason / Flag</th></tr></thead><tbody id="events"><tr><td colspan="7" class="empty">Loading audit events…</td></tr></tbody></table></div>
+</section>
+<footer class="footer"><span>SENTINELX · ZERO-TRUST AI SECURITY</span><span>Read-only local dashboard · Auto-refresh every 5 seconds</span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function bars(target,data,color){const entries=Object.entries(data||{}).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...entries.map(x=>x[1]));$(target).innerHTML=entries.length?entries.slice(0,8).map(([k,v])=>`<div><div class="barlabel"><span>${esc(k)}</span><strong>${v}</strong></div><div class="track"><div class="fill" style="width:${v/max*100}%;background:${color}"></div></div></div>`).join(""):'<div class="muted">No events recorded</div>'}
+async function refresh(){try{
+ const r=await fetch("/api/overview",{cache:"no-store"});if(!r.ok)throw Error("API unavailable");const d=await r.json();
+ $("total").textContent=d.total.toLocaleString();$("blocked").textContent=d.blocked.toLocaleString();$("executed").textContent=d.executed.toLocaleString();$("flagged").textContent=d.flagged.toLocaleString();
+ for(const k of ["ALLOW","MONITOR","STEP_UP","BLOCK"])$("d"+k).textContent=d.decisions[k]||0;
+ const total=Math.max(1,d.total);const colors={ALLOW:"var(--green)",MONITOR:"var(--cyan)",STEP_UP:"var(--amber)",BLOCK:"var(--red)"};
+ $("decisionBars").innerHTML=Object.entries(d.decisions).map(([k,v])=>`<div><div class="barlabel"><span>${k}</span><strong>${v} · ${(v/total*100).toFixed(1)}%</strong></div><div class="track"><div class="fill" style="width:${v/total*100}%;background:${colors[k]||'var(--purple)'}"></div></div></div>`).join("");
+ const integrity=$("integrity");integrity.className="integrity "+(d.integrity.valid?"good":"bad");integrity.innerHTML=`<span class="shield">${d.integrity.valid?"◈":"⚠"}</span><div><strong>${d.integrity.valid?"CHAIN VERIFIED":"INTEGRITY CHECK FAILED"}</strong><small>${esc(d.integrity.message)}</small></div>`;
+ $("agentCount").textContent=Object.keys(d.agents).length;$("toolCount").textContent=Object.keys(d.tools).length;$("updated").textContent=d.updated?new Date(d.updated).toLocaleString():"No events";
+ bars("agents",d.agents,"var(--purple)");bars("tools",d.tools,"var(--cyan)");
+ $("eventCount").textContent=`${d.events.length} latest records`;
+ $("events").innerHTML=d.events.length?d.events.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.ts?new Date(e.ts).toLocaleTimeString():"—")}</td><td>${esc(e.agent)}</td><td>${esc(e.tool)}</td><td>${esc(e.resource)}</td><td><span class="tag ${esc(e.decision)}">${esc(e.decision)}</span></td><td class="reason" title="${esc(e.flag||e.reason)}">${esc(e.flag||e.reason)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">No audit events yet</td></tr>';
+ }catch(e){$("integrity").className="integrity bad";$("integrity").innerHTML=`<span class="shield">⚠</span><div><strong>Dashboard connection error</strong><small>${esc(e.message)}</small></div>`}}
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>

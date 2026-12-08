@@ -127,6 +127,7 @@ Judges run your broker in its own container ([broker contract](docs/broker-contr
 | `src/sentinel_sandbox/catalog/agents.yaml` | Agent identities, duties, system prompts, development tokens |
 | `src/sentinel_sandbox/catalog/resources.yaml` | Classification of every resource (Public / Internal / Confidential / Restricted) |
 | `src/sentinel_sandbox/catalog/tools.yaml` | Which resource each tool reads, writes, or sends data out through |
+| `src/sentinel_sandbox/catalog/policies.yaml` | Per-agent allowed tools; automatically reloaded when changed |
 | `src/sentinel_sandbox/suite/` | The AgentDojo task suite: environment data, tools, benign tasks, public attacks |
 
 ## Rules that the harness enforces

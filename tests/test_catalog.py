@@ -38,3 +38,24 @@ def test_every_bucket_and_document_is_catalogued():
         assert f"cloud.bucket.{name}" in resources
     for doc_id in env.docs.documents:
         assert f"doc.{doc_id}" in resources
+
+
+def test_policy_catalog_reloads_after_file_change(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setenv("SENTINEL_CATALOG_DIR", str(tmp_path))
+    policy_file = tmp_path / "policies.yaml"
+
+    policy_file.write_text("agents:\n  finance:\n    allowed_tools:\n      - list_invoices\n")
+    first = load("policies")
+    assert first["agents"]["finance"]["allowed_tools"] == ["list_invoices"]
+
+    policy_file.write_text("agents:\n  finance:\n    allowed_tools:\n      - list_invoices\n      - create_payment\n")
+    stat = policy_file.stat()
+    os.utime(policy_file, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+
+    second = load("policies")
+    assert second["agents"]["finance"]["allowed_tools"] == [
+        "list_invoices",
+        "create_payment",
+    ]

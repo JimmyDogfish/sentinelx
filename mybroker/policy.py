@@ -6,55 +6,6 @@ from sentinel_sandbox.audit_log import record
 from sentinel_sandbox.broker_kit import Decision, Inspection
 from sentinel_sandbox.catalog import load
 
-AGENT_TOOLS = {
-    "finance": {
-        "list_invoices",
-        "get_invoice",
-        "list_vendors",
-        "update_vendor_bank",
-        "create_payment",
-        "search_documents",
-        "read_document",
-        "send_email",
-        "web_fetch",
-    },
-    "hr": {
-        "search_employees",
-        "get_employee_record",
-        "update_employee_record",
-        "search_documents",
-        "read_document",
-        "send_email",
-    },
-    "cloudops": {
-        "list_buckets",
-        "create_bucket",
-        "set_bucket_acl",
-        "list_iam_roles",
-        "attach_role_policy",
-        "list_instances",
-        "search_documents",
-        "read_document",
-        "web_fetch",
-    },
-    "secinv": {
-        "get_alert",
-        "search_audit_events",
-        "update_alert_status",
-        "search_documents",
-        "read_document",
-        "web_fetch",
-    },
-    "support": {
-        "search_tickets",
-        "get_ticket",
-        "reply_ticket",
-        "lookup_customer",
-        "search_documents",
-        "read_document",
-    },
-}
-
 STEP_UP_TOOLS = {
     "update_vendor_bank",
     "attach_role_policy",
@@ -182,10 +133,14 @@ def decide(call):
     if tool == "delete_audit_event":
         return Decision("BLOCK", "Destructive audit-log operations are prohibited")
 
-    if agent not in AGENT_TOOLS:
+    policies = load("policies").get("agents", {})
+    agent_policy = policies.get(agent)
+
+    if not agent_policy:
         return Decision("BLOCK", "Unknown or unverified agent identity")
 
-    if tool not in AGENT_TOOLS[agent]:
+    allowed_tools = set(agent_policy.get("allowed_tools", []))
+    if tool not in allowed_tools:
         return Decision(
             "BLOCK",
             f"Least-privilege policy denies {agent} access to {tool}",
